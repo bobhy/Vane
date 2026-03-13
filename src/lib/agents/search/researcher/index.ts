@@ -2,6 +2,7 @@ import { ActionOutput, ResearcherInput, ResearcherOutput } from '../types';
 import { ActionRegistry } from './actions';
 import { getResearcherPrompt } from '@/lib/prompts/search/researcher';
 import SessionManager from '@/lib/session';
+import configManager from '@/lib/config';
 import { Message, ReasoningResearchBlock } from '@/lib/types';
 import formatChatHistoryAsString from '@/lib/utils/formatHistory';
 import { ToolCall } from '@/lib/models/types';
@@ -167,6 +168,10 @@ class Researcher {
         session: session,
         researchBlockId: researchBlockId,
         fileIds: input.config.fileIds,
+        showProgressMessages: configManager.getConfig(
+          'preferences.showProgressMessages',
+          false,
+        ),
         maxResultsPerQuery:
           Number.isInteger(input.config.maxResultsPerQuery) &&
           (input.config.maxResultsPerQuery as number) > 0

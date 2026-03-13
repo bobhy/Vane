@@ -208,6 +208,11 @@ export const POST = async (req: Request) => {
           safeWrite({
             type: 'researchComplete',
           });
+        } else if (data.type === 'progress') {
+          safeWrite({
+            type: 'progress',
+            message: data.message,
+          });
         }
       } else if (event === 'end') {
         safeWrite({

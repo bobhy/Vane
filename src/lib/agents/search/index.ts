@@ -9,6 +9,7 @@ import { chats, messages } from '@/lib/db/schema';
 import { and, eq, gt } from 'drizzle-orm';
 import { TextBlock } from '@/lib/types';
 import { buildSearchResultsContext } from './context';
+import configManager from '@/lib/config';
 
 class SearchAgent {
   async searchAsync(session: SessionManager, input: SearchAgentInput) {
@@ -51,6 +52,15 @@ class SearchAgent {
             ),
           )
           .execute();
+      }
+
+      const showProgressMessages = configManager.getConfig(
+        'preferences.showProgressMessages',
+        false,
+      );
+
+      if (showProgressMessages) {
+        session.emit('data', { type: 'progress', message: 'Classifying query...' });
       }
 
       const classification = await classify({

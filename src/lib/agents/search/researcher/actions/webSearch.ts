@@ -112,7 +112,16 @@ const webSearchAction: ResearchAction<typeof actionSchema> = {
 
     let results: Chunk[] = [];
 
-    const search = async (q: string) => {
+    const total = input.queries.length;
+
+    const search = async (q: string, idx: number) => {
+      if (additionalConfig.showProgressMessages) {
+        additionalConfig.session.emit('data', {
+          type: 'progress',
+          message: `Sending query ${idx + 1} of ${total}: ${q}`,
+        });
+      }
+
       let res: Awaited<ReturnType<typeof searchSearxng>>;
       try {
         res = await searchSearxng(q);
@@ -178,7 +187,7 @@ const webSearchAction: ResearchAction<typeof actionSchema> = {
       }
     };
 
-    await Promise.all(input.queries.map(search));
+    await Promise.all(input.queries.map((q, i) => search(q, i)));
 
     return {
       type: 'search_results',
