@@ -17,16 +17,18 @@ export const register = async () => {
     // Extend undici (Node.js native fetch) timeouts for slow local LLM servers.
     // The default headersTimeout (~300s) can fire before a local model finishes
     // loading and sends its first response header.
+    // eval() prevents webpack from statically bundling undici (not in package.json)
+    // while still picking it up at runtime when available as a transitive dependency.
     try {
-      const { setGlobalDispatcher, Agent } = await import('undici');
-      setGlobalDispatcher(
-        new Agent({
+      const undici = await (eval('import("undici")') as Promise<any>);
+      undici.setGlobalDispatcher(
+        new undici.Agent({
           headersTimeout: llmTimeoutMs,
           bodyTimeout: llmTimeoutMs,
         }),
       );
     } catch {
-      // undici not available as a standalone package; native fetch defaults apply
+      // undici not available; native fetch default timeouts apply
     }
 
     try {
