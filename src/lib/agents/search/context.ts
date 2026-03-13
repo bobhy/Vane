@@ -7,7 +7,7 @@ const TRUNCATION_NOTE =
   '\n[Result content truncated to fit the model context window.]';
 
 const escapeAttribute = (value: string) =>
-  value.replace(/[<>]/g, '').replace(/"/g, '&quot;');
+  value.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export const buildSearchResultsContext = (searchFindings: Chunk[] = []) => {
   let remainingTokens = MAX_TOTAL_SEARCH_CONTEXT_TOKENS;
