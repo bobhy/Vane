@@ -54,13 +54,9 @@ class APISearchAgent {
         type: 'researchComplete',
       });
 
-      const finalContext =
-        searchResults?.searchFindings
-          .map(
-            (f, index) =>
-              `<result index=${index + 1} title=${f.metadata.title}>${f.content}</result>`,
-          )
-          .join('\n') || '';
+      const finalContext = buildSearchResultsContext(
+        searchResults?.searchFindings || [],
+      );
 
       const widgetContext = widgetOutputs
         .map((o) => {
