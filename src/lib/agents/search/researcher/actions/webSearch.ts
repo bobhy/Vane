@@ -113,7 +113,13 @@ const webSearchAction: ResearchAction<typeof actionSchema> = {
     let results: Chunk[] = [];
 
     const search = async (q: string) => {
-      const res = await searchSearxng(q);
+      let res: Awaited<ReturnType<typeof searchSearxng>>;
+      try {
+        res = await searchSearxng(q);
+      } catch (err) {
+        console.error(`Web search failed for query "${q}":`, err);
+        return;
+      }
 
       const resultChunks: Chunk[] = res.results
         .slice(0, additionalConfig.maxResultsPerQuery ?? res.results.length)

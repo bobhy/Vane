@@ -58,9 +58,15 @@ const socialSearchAction: ResearchAction<typeof schema> = {
     let results: Chunk[] = [];
 
     const search = async (q: string) => {
-      const res = await searchSearxng(q, {
-        engines: ['reddit'],
-      });
+      let res: Awaited<ReturnType<typeof searchSearxng>>;
+      try {
+        res = await searchSearxng(q, {
+          engines: ['reddit'],
+        });
+      } catch (err) {
+        console.error(`Social search failed for query "${q}":`, err);
+        return;
+      }
 
       const resultChunks: Chunk[] = res.results
         .slice(0, additionalConfig.maxResultsPerQuery ?? res.results.length)

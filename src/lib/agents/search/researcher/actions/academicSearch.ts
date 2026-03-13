@@ -58,9 +58,15 @@ const academicSearchAction: ResearchAction<typeof schema> = {
     let results: Chunk[] = [];
 
     const search = async (q: string) => {
-      const res = await searchSearxng(q, {
-        engines: ['arxiv', 'google scholar', 'pubmed'],
-      });
+      let res: Awaited<ReturnType<typeof searchSearxng>>;
+      try {
+        res = await searchSearxng(q, {
+          engines: ['arxiv', 'google scholar', 'pubmed'],
+        });
+      } catch (err) {
+        console.error(`Academic search failed for query "${q}":`, err);
+        return;
+      }
 
       const resultChunks: Chunk[] = res.results
         .slice(0, additionalConfig.maxResultsPerQuery ?? res.results.length)
