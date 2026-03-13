@@ -3,6 +3,7 @@ import { ActionRegistry } from './actions';
 import { getResearcherPrompt } from '@/lib/prompts/search/researcher';
 import SessionManager from '@/lib/session';
 import configManager from '@/lib/config';
+import { withLLMProgress } from '@/lib/utils/llmProgress';
 import { Message, ReasoningResearchBlock } from '@/lib/types';
 import formatChatHistoryAsString from '@/lib/utils/formatHistory';
 import { ToolCall } from '@/lib/models/types';
@@ -35,6 +36,11 @@ class Researcher {
         sources: input.config.sources,
       });
 
+    const showProgressMessages = configManager.getConfig(
+      'preferences.showProgressMessages',
+      false,
+    );
+
     const researchBlockId = crypto.randomUUID();
 
     session.emitBlock({
@@ -66,16 +72,20 @@ class Researcher {
         input.config.fileIds,
       );
 
-      const actionStream = input.config.llm.streamText({
-        messages: [
-          {
-            role: 'system',
-            content: researcherPrompt,
-          },
-          ...agentMessageHistory,
-        ],
-        tools: availableTools,
-      });
+      const actionStream = withLLMProgress(
+        input.config.llm.streamText({
+          messages: [
+            {
+              role: 'system',
+              content: researcherPrompt,
+            },
+            ...agentMessageHistory,
+          ],
+          tools: availableTools,
+        }),
+        session,
+        showProgressMessages,
+      );
 
       const block = session.getBlock(researchBlockId);
 

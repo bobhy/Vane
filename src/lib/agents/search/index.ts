@@ -10,6 +10,7 @@ import { and, eq, gt } from 'drizzle-orm';
 import { TextBlock } from '@/lib/types';
 import { buildSearchResultsContext } from './context';
 import configManager from '@/lib/config';
+import { withLLMProgress } from '@/lib/utils/llmProgress';
 
 class SearchAgent {
   async searchAsync(session: SessionManager, input: SearchAgentInput) {
@@ -127,19 +128,23 @@ class SearchAgent {
         input.config.systemInstructions,
         input.config.mode,
       );
-      const answerStream = input.config.llm.streamText({
-        messages: [
-          {
-            role: 'system',
-            content: writerPrompt,
-          },
-          ...input.chatHistory,
-          {
-            role: 'user',
-            content: input.followUp,
-          },
-        ],
-      });
+      const answerStream = withLLMProgress(
+        input.config.llm.streamText({
+          messages: [
+            {
+              role: 'system',
+              content: writerPrompt,
+            },
+            ...input.chatHistory,
+            {
+              role: 'user',
+              content: input.followUp,
+            },
+          ],
+        }),
+        session,
+        showProgressMessages,
+      );
 
       let responseBlockId = '';
 
