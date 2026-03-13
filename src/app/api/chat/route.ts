@@ -243,6 +243,8 @@ export const POST = async (req: Request) => {
         fileIds: body.files,
         systemInstructions: body.systemInstructions || 'None',
       },
+    }).catch(() => {
+      // errors are handled inside searchAsync; suppress unhandledRejection warning
     });
 
     ensureChatExists({

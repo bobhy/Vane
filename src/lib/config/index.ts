@@ -122,6 +122,17 @@ class ConfigManager {
         scope: 'server',
         env: 'SEARXNG_API_URL',
       },
+      {
+        name: 'LLM request timeout (seconds)',
+        key: 'llmTimeoutSeconds',
+        type: 'string',
+        required: false,
+        description:
+          'How long to wait for a response from the LLM before timing out. Increase this for slow local models.',
+        placeholder: '600',
+        default: '600',
+        scope: 'server',
+      },
     ],
   };
 
