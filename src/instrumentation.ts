@@ -22,15 +22,15 @@ export const register = async () => {
     // eval() prevents webpack from statically bundling undici (not in package.json)
     // while still picking it up at runtime when available as a transitive dependency.
     try {
-      const undici = await (eval('import("undici")') as Promise<any>);
+      const undici = await (eval('import("node:undici")') as Promise<any>);
       undici.setGlobalDispatcher(
         new undici.Agent({
           headersTimeout: llmTimeoutMs,
           bodyTimeout: llmTimeoutMs,
         }),
       );
-    } catch {
-      // undici not available; native fetch default timeouts apply
+    } catch (err) {
+      console.warn('Failed to configure undici timeouts; default timeouts apply:', err);
     }
 
     try {
