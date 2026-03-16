@@ -57,7 +57,7 @@ class Researcher {
     ];
 
     for (let i = 0; i < maxIteration; i++) {
-      session.setStatus(`Research pass ${i + 1}: waiting for LLM...`);
+      session.setTimedStatus(`Research pass ${i + 1}: waiting for LLM`);
       const researcherPrompt = getResearcherPrompt(
         availableActionsDescription,
         input.config.mode,

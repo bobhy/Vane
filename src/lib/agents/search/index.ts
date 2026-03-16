@@ -101,9 +101,11 @@ class SearchAgent {
         type: 'researchComplete',
       });
 
-      session.setStatus('Building answer context...');
-      const finalContext = buildSearchResultsContext(
-        searchResults?.searchFindings || [],
+      const findings = searchResults?.searchFindings || [];
+      session.setStatus(`Building answer context from ${findings.length} results...`);
+      const { context: finalContext, included, total, budgetPct } = buildSearchResultsContext(findings);
+      session.setStatus(
+        `Context built: ${included}/${total} results, ${budgetPct}% of token budget`,
       );
 
       const widgetContext = widgetOutputs
@@ -119,6 +121,7 @@ class SearchAgent {
         input.config.systemInstructions,
         input.config.mode,
       );
+      session.setTimedStatus('Waiting for LLM to start generating');
       const answerStream = input.config.llm.streamText({
         messages: [
           {

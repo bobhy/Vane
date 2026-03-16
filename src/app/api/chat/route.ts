@@ -100,6 +100,17 @@ const ensureChatExists = async (input: {
   }
 };
 
+const formatDuration = (ms: number): string => {
+  const s = Math.floor(ms / 1000);
+  if (s < 60) return `${s} sec`;
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  if (m < 60) return `${m} min ${rem} sec`;
+  const h = Math.floor(m / 60);
+  const remM = m % 60;
+  return `${h} hr ${remM} min ${rem} sec`;
+};
+
 export const POST = async (req: Request) => {
   try {
     const reqBody = (await req.json()) as Body;
@@ -196,7 +207,11 @@ export const POST = async (req: Request) => {
 
     statusInterval = setInterval(() => {
       if (session.statusMessage) {
-        safeWrite({ type: 'status', message: session.statusMessage });
+        let message = session.statusMessage;
+        if (session.statusTimedSince !== null) {
+          message += ` (${formatDuration(Date.now() - session.statusTimedSince)})`;
+        }
+        safeWrite({ type: 'status', message });
       }
     }, 2_000);
 

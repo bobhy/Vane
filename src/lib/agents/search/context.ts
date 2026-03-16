@@ -9,7 +9,14 @@ const TRUNCATION_NOTE =
 const escapeAttribute = (value: string) =>
   value.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-export const buildSearchResultsContext = (searchFindings: Chunk[] = []) => {
+export type SearchResultsContext = {
+  context: string;
+  included: number;
+  total: number;
+  budgetPct: number;
+};
+
+export const buildSearchResultsContext = (searchFindings: Chunk[] = []): SearchResultsContext => {
   let remainingTokens = MAX_TOTAL_SEARCH_CONTEXT_TOKENS;
   const contextParts: string[] = [];
 
@@ -56,5 +63,11 @@ export const buildSearchResultsContext = (searchFindings: Chunk[] = []) => {
     remainingTokens -= entryTokens;
   }
 
-  return contextParts.join('\n');
+  const tokensUsed = MAX_TOTAL_SEARCH_CONTEXT_TOKENS - remainingTokens;
+  return {
+    context: contextParts.join('\n'),
+    included: contextParts.length,
+    total: searchFindings.length,
+    budgetPct: Math.round((tokensUsed / MAX_TOTAL_SEARCH_CONTEXT_TOKENS) * 100),
+  };
 };

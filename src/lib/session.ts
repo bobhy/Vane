@@ -16,9 +16,16 @@ class SessionManager {
   private emitter = new EventEmitter();
   private TTL_MS = 30 * 60 * 1000;
   statusMessage: string = '';
+  statusTimedSince: number | null = null;
 
   setStatus(msg: string) {
     this.statusMessage = msg;
+    this.statusTimedSince = null;
+  }
+
+  setTimedStatus(msg: string) {
+    this.statusMessage = msg;
+    this.statusTimedSince = Date.now();
   }
 
   constructor(id?: string) {
