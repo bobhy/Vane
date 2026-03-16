@@ -57,7 +57,7 @@ class Researcher {
     ];
 
     for (let i = 0; i < maxIteration; i++) {
-      session.setStatus(`Research pass ${i + 1}...`);
+      session.setStatus(`Research pass ${i + 1}: waiting for LLM...`);
       const researcherPrompt = getResearcherPrompt(
         availableActionsDescription,
         input.config.mode,
@@ -184,6 +184,7 @@ class Researcher {
       });
 
       actionOutput.push(...actionResults);
+      session.setStatus(`Research pass ${i + 1}: processing results...`);
 
       actionResults.forEach((action, i) => {
               const totalCap =

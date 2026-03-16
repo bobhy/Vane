@@ -22,4 +22,4 @@ engines:
   - name: bing
     disabled: false
   - name: qwant
-    disabled: false
+    disabled: true
