@@ -131,7 +131,14 @@ const academicSearchAction: ResearchAction<typeof schema> = {
       }
     };
 
-    await Promise.all(input.queries.map((q, i) => search(q, i)));
+    const STAGGER_MS = 400;
+    await Promise.all(
+      input.queries.map((q, i) =>
+        new Promise<void>((resolve) => setTimeout(resolve, i * STAGGER_MS)).then(
+          () => search(q, i),
+        ),
+      ),
+    );
 
     return {
       type: 'search_results',

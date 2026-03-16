@@ -19,6 +19,9 @@ engines:
     disabled: true
   - name: brave
     disabled: false
+  - name: brave_api
+    disabled: true
+    api_key: ''  # (when available) Set SEARXNG_BRAVE_API_KEY env var, or paste key here and rebuild
   - name: bing
     disabled: false
   - name: qwant
