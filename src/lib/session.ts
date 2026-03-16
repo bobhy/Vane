@@ -15,6 +15,11 @@ class SessionManager {
   private events: { event: string; data: any }[] = [];
   private emitter = new EventEmitter();
   private TTL_MS = 30 * 60 * 1000;
+  statusMessage: string = '';
+
+  setStatus(msg: string) {
+    this.statusMessage = msg;
+  }
 
   constructor(id?: string) {
     this.id = id ?? crypto.randomUUID();

@@ -2,8 +2,6 @@ import { ActionOutput, ResearcherInput, ResearcherOutput } from '../types';
 import { ActionRegistry } from './actions';
 import { getResearcherPrompt } from '@/lib/prompts/search/researcher';
 import SessionManager from '@/lib/session';
-import configManager from '@/lib/config';
-import { withLLMProgress } from '@/lib/utils/llmProgress';
 import { Message, ReasoningResearchBlock } from '@/lib/types';
 import formatChatHistoryAsString from '@/lib/utils/formatHistory';
 import { ToolCall } from '@/lib/models/types';
@@ -36,11 +34,6 @@ class Researcher {
         sources: input.config.sources,
       });
 
-    const showProgressMessages = configManager.getConfig(
-      'preferences.showProgressMessages',
-      false,
-    );
-
     const researchBlockId = crypto.randomUUID();
 
     session.emitBlock({
@@ -64,6 +57,7 @@ class Researcher {
     ];
 
     for (let i = 0; i < maxIteration; i++) {
+      session.setStatus(`Research pass ${i + 1}...`);
       const researcherPrompt = getResearcherPrompt(
         availableActionsDescription,
         input.config.mode,
@@ -72,20 +66,16 @@ class Researcher {
         input.config.fileIds,
       );
 
-      const actionStream = withLLMProgress(
-        input.config.llm.streamText({
-          messages: [
-            {
-              role: 'system',
-              content: researcherPrompt,
-            },
-            ...agentMessageHistory,
-          ],
-          tools: availableTools,
-        }),
-        session,
-        showProgressMessages,
-      );
+      const actionStream = input.config.llm.streamText({
+        messages: [
+          {
+            role: 'system',
+            content: researcherPrompt,
+          },
+          ...agentMessageHistory,
+        ],
+        tools: availableTools,
+      });
 
       const block = session.getBlock(researchBlockId);
 
@@ -119,6 +109,9 @@ class Researcher {
                   value: block.data.subSteps,
                 },
               ]);
+              session.setStatus(
+                `Decided to search for: ${String(tc.arguments['plan']).substring(0, 80)}`,
+              );
             } else if (
               tc.name === '__reasoning_preamble' &&
               tc.arguments['plan'] &&
@@ -178,10 +171,6 @@ class Researcher {
         session: session,
         researchBlockId: researchBlockId,
         fileIds: input.config.fileIds,
-        showProgressMessages: configManager.getConfig(
-          'preferences.showProgressMessages',
-          false,
-        ),
         maxResultsPerQuery:
           Number.isInteger(input.config.maxResultsPerQuery) &&
           (input.config.maxResultsPerQuery as number) > 0

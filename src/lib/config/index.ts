@@ -70,15 +70,6 @@ class ConfigManager {
         scope: 'client',
       },
       {
-        name: 'Show progress messages',
-        key: 'showProgressMessages',
-        type: 'switch',
-        required: false,
-        description: 'Show query-level progress messages while searching.',
-        default: false,
-        scope: 'server',
-      },
-      {
         name: 'Show weather widget',
         key: 'showWeatherWidget',
         type: 'switch',

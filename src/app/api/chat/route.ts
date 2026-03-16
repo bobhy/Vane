@@ -158,6 +158,7 @@ export const POST = async (req: Request) => {
     const keepAliveMs = 15_000;
     let streamClosed = false;
     let keepAliveInterval: ReturnType<typeof setInterval> | undefined;
+    let statusInterval: ReturnType<typeof setInterval> | undefined;
 
     const safeWrite = (payload: Record<string, unknown>) => {
       if (streamClosed) return;
@@ -178,6 +179,10 @@ export const POST = async (req: Request) => {
         clearInterval(keepAliveInterval);
       }
 
+      if (statusInterval) {
+        clearInterval(statusInterval);
+      }
+
       try {
         writer.close();
       } catch (error) {
@@ -188,6 +193,12 @@ export const POST = async (req: Request) => {
     keepAliveInterval = setInterval(() => {
       safeWrite({ type: 'keepAlive' });
     }, keepAliveMs);
+
+    statusInterval = setInterval(() => {
+      if (session.statusMessage) {
+        safeWrite({ type: 'status', message: session.statusMessage });
+      }
+    }, 2_000);
 
     safeWrite({ type: 'keepAlive' });
 
@@ -207,11 +218,6 @@ export const POST = async (req: Request) => {
         } else if (data.type === 'researchComplete') {
           safeWrite({
             type: 'researchComplete',
-          });
-        } else if (data.type === 'progress') {
-          safeWrite({
-            type: 'progress',
-            message: data.message,
           });
         }
       } else if (event === 'end') {

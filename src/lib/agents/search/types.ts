@@ -70,7 +70,6 @@ export type AdditionalConfig = {
   session: SessionManager;
   maxResultsPerQuery?: number;
   maxTotalResults?: number;    // Limits total results across all engines post-merge
-  showProgressMessages?: boolean;
 };
 
 export type ResearcherInput = {

@@ -47,6 +47,7 @@ type ChatContext = {
   embeddingModelProvider: EmbeddingModelProvider;
   researchEnded: boolean;
   setResearchEnded: (ended: boolean) => void;
+  currentStatus: string;
   setOptimizationMode: (mode: string) => void;
   setSources: (sources: string[]) => void;
   setFiles: (files: File[]) => void;
@@ -256,6 +257,7 @@ export const chatContext = createContext<ChatContext>({
   chatModelProvider: { key: '', providerId: '' },
   embeddingModelProvider: { key: '', providerId: '' },
   researchEnded: false,
+  currentStatus: '',
   rewrite: () => {},
   sendMessage: async () => {},
   setFileIds: () => {},
@@ -280,6 +282,7 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
   const [messageAppeared, setMessageAppeared] = useState(false);
 
   const [researchEnded, setResearchEnded] = useState(false);
+  const [currentStatus, setCurrentStatus] = useState('');
 
   const chatHistory = useRef<[string, string][]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -418,6 +421,7 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
         setLoading(true);
         setResearchEnded(false);
         setMessageAppeared(false);
+        setCurrentStatus('');
 
         isReconnectingRef.current = true;
 
@@ -552,6 +556,11 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
 
     return async (data: any) => {
       if (data.type === 'keepAlive') {
+        return;
+      }
+
+      if (data.type === 'status') {
+        setCurrentStatus(data.message);
         return;
       }
 
@@ -723,6 +732,7 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
     if (loading || !message) return;
     setLoading(true);
     setResearchEnded(false);
+    setCurrentStatus('');
     setMessageAppeared(false);
 
     if (messages.length <= 1) {
@@ -838,6 +848,7 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
         setEmbeddingModelProvider,
         researchEnded,
         setResearchEnded,
+        currentStatus,
       }}
     >
       {children}

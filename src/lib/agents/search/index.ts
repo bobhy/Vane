@@ -9,8 +9,6 @@ import { chats, messages } from '@/lib/db/schema';
 import { and, eq, gt } from 'drizzle-orm';
 import { TextBlock } from '@/lib/types';
 import { buildSearchResultsContext } from './context';
-import configManager from '@/lib/config';
-import { withLLMProgress } from '@/lib/utils/llmProgress';
 
 class SearchAgent {
   async searchAsync(session: SessionManager, input: SearchAgentInput) {
@@ -55,15 +53,7 @@ class SearchAgent {
           .execute();
       }
 
-      const showProgressMessages = configManager.getConfig(
-        'preferences.showProgressMessages',
-        false,
-      );
-
-      if (showProgressMessages) {
-        session.emit('data', { type: 'progress', message: 'Classifying query...' });
-      }
-
+      session.setStatus('Classifying query...');
       const classification = await classify({
         chatHistory: input.chatHistory,
         enabledSources: input.config.sources,
@@ -111,6 +101,7 @@ class SearchAgent {
         type: 'researchComplete',
       });
 
+      session.setStatus('Building answer context...');
       const finalContext = buildSearchResultsContext(
         searchResults?.searchFindings || [],
       );
@@ -128,23 +119,19 @@ class SearchAgent {
         input.config.systemInstructions,
         input.config.mode,
       );
-      const answerStream = withLLMProgress(
-        input.config.llm.streamText({
-          messages: [
-            {
-              role: 'system',
-              content: writerPrompt,
-            },
-            ...input.chatHistory,
-            {
-              role: 'user',
-              content: input.followUp,
-            },
-          ],
-        }),
-        session,
-        showProgressMessages,
-      );
+      const answerStream = input.config.llm.streamText({
+        messages: [
+          {
+            role: 'system',
+            content: writerPrompt,
+          },
+          ...input.chatHistory,
+          {
+            role: 'user',
+            content: input.followUp,
+          },
+        ],
+      });
 
       let responseBlockId = '';
 
@@ -157,7 +144,7 @@ class SearchAgent {
           };
 
           session.emitBlock(block);
-
+          session.setStatus(`Generating answer (${block.data.length} chars)`);
           responseBlockId = block.id;
         } else {
           const block = session.getBlock(responseBlockId) as TextBlock | null;
@@ -175,6 +162,7 @@ class SearchAgent {
               value: block.data,
             },
           ]);
+          session.setStatus(`Generating answer (${block.data.length} chars)`);
         }
       }
 

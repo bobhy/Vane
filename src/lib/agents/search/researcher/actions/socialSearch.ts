@@ -60,13 +60,7 @@ const socialSearchAction: ResearchAction<typeof schema> = {
     const total = input.queries.length;
 
     const search = async (q: string, idx: number) => {
-      if (additionalConfig.showProgressMessages) {
-        additionalConfig.session.emit('data', {
-          type: 'progress',
-          message: `Sending query ${idx + 1} of ${total}: ${q}`,
-        });
-      }
-
+      additionalConfig.session.setStatus(`Searching discussions (${idx + 1}/${total}): ${q}`);
       let res: Awaited<ReturnType<typeof searchSearxng>>;
       try {
         res = await searchSearxng(q, {
@@ -76,6 +70,9 @@ const socialSearchAction: ResearchAction<typeof schema> = {
         console.error(`Social search failed for query "${q}":`, err);
         return;
       }
+      additionalConfig.session.setStatus(
+        `Received ${res.results.length} discussion results for: ${q}`,
+      );
 
       const resultChunks: Chunk[] = res.results
         .slice(0, additionalConfig.maxResultsPerQuery ?? res.results.length)
