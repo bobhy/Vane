@@ -61,10 +61,23 @@ type GenerateTextOutput = {
   additionalInfo?: Record<string, any>;
 };
 
+type OllamaPerfStats = {
+  total_duration: number;
+  load_duration: number;
+  prompt_eval_count: number;
+  prompt_eval_duration: number;
+  eval_count: number;
+  eval_duration: number;
+};
+
 type StreamTextOutput = {
   contentChunk: string;
   toolCallChunk: ToolCall[];
-  additionalInfo?: Record<string, any>;
+  additionalInfo?: {
+    reasoning?: string;
+    perfStats?: OllamaPerfStats;
+    [key: string]: unknown;
+  };
   done?: boolean;
 };
 
@@ -86,6 +99,7 @@ type StreamObjectOutput<T> = {
 };
 
 export type {
+  OllamaPerfStats,
   Model,
   ModelList,
   ProviderMetadata,

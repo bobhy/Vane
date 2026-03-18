@@ -3,7 +3,6 @@ const DEFAULT_LLM_TIMEOUT_MS = 10 * 60 * 1000; // 10 minutes
 export const register = async () => {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
     const { version } = await import('../package.json');
-    console.log(`hello world, v ${version}`);
     // Config must be initialized before reading settings.
     const { default: configManager } = await import('./lib/config/index');
 

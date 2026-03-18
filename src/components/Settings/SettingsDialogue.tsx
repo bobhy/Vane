@@ -206,6 +206,10 @@ const SettingsDialogue = ({
                       <selectedSection.component
                         fields={config.fields[selectedSection.dataAdd]}
                         values={config.values[selectedSection.dataAdd]}
+                        {...(selectedSection.key === 'models' && {
+                          extraFields: config.fields.models,
+                          extraValues: config.values.models,
+                        })}
                       />
                     </div>
                   </div>

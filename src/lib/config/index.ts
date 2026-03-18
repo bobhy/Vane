@@ -16,6 +16,7 @@ class ConfigManager {
     preferences: {},
     personalization: {},
     modelProviders: [],
+    models: {},
     search: {
       searxngURL: '',
     },
@@ -101,6 +102,18 @@ class ConfigManager {
       },
     ],
     modelProviders: [],
+    models: [
+      {
+        name: 'Log performance statistics',
+        key: 'logPerfStats',
+        type: 'switch',
+        required: false,
+        description:
+          'Log LLM response timing and token counts to the server console and show them in the UI.',
+        default: false,
+        scope: 'server',
+      },
+    ],
     search: [
       {
         name: 'SearXNG URL',

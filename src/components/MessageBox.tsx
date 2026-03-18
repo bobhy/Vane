@@ -57,6 +57,7 @@ const MessageBox = ({
     messages,
     researchEnded,
     currentStatus,
+    lastPerfStats,
     chatHistory,
   } = useChat();
 
@@ -145,11 +146,21 @@ const MessageBox = ({
             ))}
 
           {isLast && loading && (
-            <div className="flex items-center gap-2 p-3 rounded-lg bg-light-secondary dark:bg-dark-secondary border border-light-200 dark:border-dark-200">
-              <Disc3 className="w-4 h-4 text-black dark:text-white animate-spin" />
-              <span className="text-sm text-black/70 dark:text-white/70">
-                {currentStatus || (researchEnded ? 'Generating...' : 'Brainstorming...')}
-              </span>
+            <div className="flex flex-col gap-1 p-3 rounded-lg bg-light-secondary dark:bg-dark-secondary border border-light-200 dark:border-dark-200">
+              <div className="flex items-center gap-2">
+                <Disc3 className="w-4 h-4 text-black dark:text-white animate-spin" />
+                <span className="text-sm text-black/70 dark:text-white/70">
+                  {currentStatus || (researchEnded ? 'Generating...' : 'Brainstorming...')}
+                </span>
+              </div>
+              {lastPerfStats && (() => {
+                const fmt = (ns: number) => `${Math.floor(ns / 1e9)}.${String(Math.floor((ns % 1e9) / 1e6)).padStart(3, '0')}s`;
+                return (
+                  <span className="text-xs text-black/40 dark:text-white/40 font-mono pl-6">
+                    load {fmt(lastPerfStats.load_duration)} · prompt {fmt(lastPerfStats.prompt_eval_duration)} · eval {fmt(lastPerfStats.eval_duration)} | in {lastPerfStats.prompt_eval_count.toLocaleString()} out {lastPerfStats.eval_count.toLocaleString()} tok
+                  </span>
+                );
+              })()}
             </div>
           )}
 

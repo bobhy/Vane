@@ -5,8 +5,10 @@ import {
   GenerateOptions,
   GenerateTextInput,
   GenerateTextOutput,
+  OllamaPerfStats,
   StreamTextOutput,
 } from '../../types';
+import configManager from '@/lib/config';
 import { Ollama, Tool as OllamaTool, Message as OllamaMessage } from 'ollama';
 import { parse } from 'partial-json';
 import crypto from 'crypto';
@@ -27,6 +29,23 @@ const reasoningModels = [
   'magistral',
   'nemotron-3-nano',
 ];
+
+function extractPerfStats(chunk: Record<string, any>): OllamaPerfStats | undefined {
+  if (!chunk.total_duration && !chunk.eval_count) return undefined;
+  return {
+    total_duration: chunk.total_duration ?? 0,
+    load_duration: chunk.load_duration ?? 0,
+    prompt_eval_count: chunk.prompt_eval_count ?? 0,
+    prompt_eval_duration: chunk.prompt_eval_duration ?? 0,
+    eval_count: chunk.eval_count ?? 0,
+    eval_duration: chunk.eval_duration ?? 0,
+  };
+}
+
+function logPerfToConsole(label: string, stats: OllamaPerfStats) {
+  if (!configManager.getConfig('models.logPerfStats', false)) return;
+  console.log(`[perf:${label}]`, JSON.stringify(stats));
+}
 
 class OllamaLLM extends BaseLLM<OllamaConfig> {
   ollamaClient: Ollama;
@@ -104,6 +123,9 @@ class OllamaLLM extends BaseLLM<OllamaConfig> {
       },
     });
 
+    const perfStats = extractPerfStats(res as any);
+    if (perfStats) logPerfToConsole('generate', perfStats);
+
     return {
       content: res.message.content,
       toolCalls:
@@ -114,6 +136,7 @@ class OllamaLLM extends BaseLLM<OllamaConfig> {
         })) || [],
       additionalInfo: {
         reasoning: res.message.thinking,
+        perfStats,
       },
     };
   }
@@ -160,6 +183,9 @@ class OllamaLLM extends BaseLLM<OllamaConfig> {
     });
 
     for await (const chunk of stream) {
+      const perfStats = extractPerfStats(chunk as any);
+      if (perfStats) logPerfToConsole('stream', perfStats);
+
       yield {
         contentChunk: chunk.message.content,
         toolCallChunk:
@@ -176,6 +202,7 @@ class OllamaLLM extends BaseLLM<OllamaConfig> {
         done: chunk.done,
         additionalInfo: {
           reasoning: chunk.message.thinking,
+          perfStats,
         },
       };
     }
@@ -204,6 +231,9 @@ class OllamaLLM extends BaseLLM<OllamaConfig> {
           input.options?.stopSequences ?? this.config.options?.stopSequences,
       },
     });
+
+    const perfStats = extractPerfStats(response as any);
+    if (perfStats) logPerfToConsole('object', perfStats);
 
     try {
       return input.schema.parse(

@@ -14,7 +14,7 @@ import crypto from 'crypto';
 import { useParams, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { getSuggestions } from '../actions';
-import { MinimalProvider } from '../models/types';
+import { MinimalProvider, OllamaPerfStats } from '../models/types';
 import { getAutoMediaSearch } from '../config/clientRegistry';
 import { applyPatch } from 'rfc6902';
 import { Widget } from '@/components/ChatWindow';
@@ -48,6 +48,7 @@ type ChatContext = {
   researchEnded: boolean;
   setResearchEnded: (ended: boolean) => void;
   currentStatus: string;
+  lastPerfStats: OllamaPerfStats | null;
   setOptimizationMode: (mode: string) => void;
   setSources: (sources: string[]) => void;
   setFiles: (files: File[]) => void;
@@ -258,6 +259,7 @@ export const chatContext = createContext<ChatContext>({
   embeddingModelProvider: { key: '', providerId: '' },
   researchEnded: false,
   currentStatus: '',
+  lastPerfStats: null,
   rewrite: () => {},
   sendMessage: async () => {},
   setFileIds: () => {},
@@ -283,6 +285,7 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
 
   const [researchEnded, setResearchEnded] = useState(false);
   const [currentStatus, setCurrentStatus] = useState('');
+  const [lastPerfStats, setLastPerfStats] = useState<OllamaPerfStats | null>(null);
 
   const chatHistory = useRef<[string, string][]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -564,6 +567,11 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
         return;
       }
 
+      if (data.type === 'perfStats') {
+        setLastPerfStats(data.data);
+        return;
+      }
+
       if (data.type === 'error') {
         toast.error(data.data);
         setLoading(false);
@@ -733,6 +741,7 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
     setLoading(true);
     setResearchEnded(false);
     setCurrentStatus('');
+    setLastPerfStats(null);
     setMessageAppeared(false);
 
     if (messages.length <= 1) {
@@ -849,6 +858,7 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
         researchEnded,
         setResearchEnded,
         currentStatus,
+        lastPerfStats,
       }}
     >
       {children}

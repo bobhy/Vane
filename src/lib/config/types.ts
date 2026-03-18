@@ -70,6 +70,9 @@ type Config = {
     [key: string]: any;
   };
   modelProviders: ConfigModelProvider[];
+  models: {
+    [key: string]: any;
+  };
   search: {
     [key: string]: any;
   };
@@ -92,6 +95,7 @@ type UIConfigSections = {
   preferences: UIConfigField[];
   personalization: UIConfigField[];
   modelProviders: ModelProviderUISection[];
+  models: UIConfigField[];
   search: UIConfigField[];
 };
 

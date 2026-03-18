@@ -234,6 +234,11 @@ export const POST = async (req: Request) => {
           safeWrite({
             type: 'researchComplete',
           });
+        } else if (data.type === 'perfStats') {
+          safeWrite({
+            type: 'perfStats',
+            data: data.data,
+          });
         }
       } else if (event === 'end') {
         safeWrite({

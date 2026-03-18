@@ -5,6 +5,7 @@ import SessionManager from '@/lib/session';
 import { Message, ReasoningResearchBlock } from '@/lib/types';
 import formatChatHistoryAsString from '@/lib/utils/formatHistory';
 import { ToolCall } from '@/lib/models/types';
+import configManager from '@/lib/config';
 
 class Researcher {
   async research(
@@ -148,6 +149,10 @@ class Researcher {
               finalToolCalls.push(tc);
             }
           });
+        }
+
+        if (partialRes.additionalInfo?.perfStats && configManager.getConfig('models.logPerfStats', false)) {
+          session.emit('data', { type: 'perfStats', data: partialRes.additionalInfo.perfStats });
         }
       }
 

@@ -9,6 +9,7 @@ import { chats, messages } from '@/lib/db/schema';
 import { and, eq, gt } from 'drizzle-orm';
 import { TextBlock } from '@/lib/types';
 import { buildSearchResultsContext } from './context';
+import configManager from '@/lib/config';
 
 class SearchAgent {
   async searchAsync(session: SessionManager, input: SearchAgentInput) {
@@ -166,6 +167,10 @@ class SearchAgent {
             },
           ]);
           session.setStatus(`Generating answer (${block.data.length} chars)`);
+        }
+
+        if (chunk.additionalInfo?.perfStats && configManager.getConfig('models.logPerfStats', false)) {
+          session.emit('data', { type: 'perfStats', data: chunk.additionalInfo.perfStats });
         }
       }
 

@@ -7,13 +7,18 @@ import {
 } from '@/lib/config/types';
 import ModelProvider from './ModelProvider';
 import ModelSelect from './ModelSelect';
+import SettingsField from '../../SettingsField';
 
 const Models = ({
   fields,
   values,
+  extraFields,
+  extraValues,
 }: {
   fields: ModelProviderUISection[];
   values: ConfigModelProvider[];
+  extraFields?: UIConfigField[];
+  extraValues?: Record<string, any>;
 }) => {
   const [providers, setProviders] = useState<ConfigModelProvider[]>(values);
 
@@ -84,6 +89,21 @@ const Models = ({
           ))
         )}
       </div>
+      {extraFields && extraFields.length > 0 && (
+        <>
+          <div className="border-t border-light-200 dark:border-dark-200" />
+          <div className="flex flex-col px-6 gap-y-4 pb-6">
+            {extraFields.map((field) => (
+              <SettingsField
+                key={field.key}
+                field={field}
+                value={(extraValues?.[field.key]) ?? field.default}
+                dataAdd="models"
+              />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 };
