@@ -152,7 +152,7 @@ class Researcher {
         }
 
         if (partialRes.additionalInfo?.perfStats && configManager.getConfig('models.logPerfStats', false)) {
-          session.emit('data', { type: 'perfStats', data: partialRes.additionalInfo.perfStats });
+          session.emit('data', { type: 'perfStats', label: `Research pass ${i + 1}`, data: partialRes.additionalInfo.perfStats });
         }
       }
 

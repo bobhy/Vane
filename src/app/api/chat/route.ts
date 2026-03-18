@@ -237,6 +237,7 @@ export const POST = async (req: Request) => {
         } else if (data.type === 'perfStats') {
           safeWrite({
             type: 'perfStats',
+            label: data.label,
             data: data.data,
           });
         }

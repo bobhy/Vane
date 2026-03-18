@@ -48,7 +48,7 @@ type ChatContext = {
   researchEnded: boolean;
   setResearchEnded: (ended: boolean) => void;
   currentStatus: string;
-  lastPerfStats: OllamaPerfStats | null;
+  perfStatsList: Array<{ label: string; stats: OllamaPerfStats }>;
   setOptimizationMode: (mode: string) => void;
   setSources: (sources: string[]) => void;
   setFiles: (files: File[]) => void;
@@ -259,7 +259,7 @@ export const chatContext = createContext<ChatContext>({
   embeddingModelProvider: { key: '', providerId: '' },
   researchEnded: false,
   currentStatus: '',
-  lastPerfStats: null,
+  perfStatsList: [],
   rewrite: () => {},
   sendMessage: async () => {},
   setFileIds: () => {},
@@ -285,7 +285,7 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
 
   const [researchEnded, setResearchEnded] = useState(false);
   const [currentStatus, setCurrentStatus] = useState('');
-  const [lastPerfStats, setLastPerfStats] = useState<OllamaPerfStats | null>(null);
+  const [perfStatsList, setPerfStatsList] = useState<Array<{ label: string; stats: OllamaPerfStats }>>([]);
 
   const chatHistory = useRef<[string, string][]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -568,7 +568,7 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
       }
 
       if (data.type === 'perfStats') {
-        setLastPerfStats(data.data);
+        setPerfStatsList((prev) => [...prev, { label: data.label, stats: data.data }]);
         return;
       }
 
@@ -741,7 +741,7 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
     setLoading(true);
     setResearchEnded(false);
     setCurrentStatus('');
-    setLastPerfStats(null);
+    setPerfStatsList([]);
     setMessageAppeared(false);
 
     if (messages.length <= 1) {
@@ -858,7 +858,7 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
         researchEnded,
         setResearchEnded,
         currentStatus,
-        lastPerfStats,
+        perfStatsList,
       }}
     >
       {children}

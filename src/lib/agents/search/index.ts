@@ -170,7 +170,7 @@ class SearchAgent {
         }
 
         if (chunk.additionalInfo?.perfStats && configManager.getConfig('models.logPerfStats', false)) {
-          session.emit('data', { type: 'perfStats', data: chunk.additionalInfo.perfStats });
+          session.emit('data', { type: 'perfStats', label: 'Writer', data: chunk.additionalInfo.perfStats });
         }
       }
 

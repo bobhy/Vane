@@ -57,7 +57,7 @@ const MessageBox = ({
     messages,
     researchEnded,
     currentStatus,
-    lastPerfStats,
+    perfStatsList,
     chatHistory,
   } = useChat();
 
@@ -153,13 +153,13 @@ const MessageBox = ({
                   {currentStatus || (researchEnded ? 'Generating...' : 'Brainstorming...')}
                 </span>
               </div>
-              {lastPerfStats && (() => {
+              {perfStatsList.length > 0 && (() => {
                 const fmt = (ns: number) => `${Math.floor(ns / 1e9)}.${String(Math.floor((ns % 1e9) / 1e6)).padStart(3, '0')}s`;
-                return (
-                  <span className="text-xs text-black/40 dark:text-white/40 font-mono pl-6">
-                    load {fmt(lastPerfStats.load_duration)} · prompt {fmt(lastPerfStats.prompt_eval_duration)} · eval {fmt(lastPerfStats.eval_duration)} | in {lastPerfStats.prompt_eval_count.toLocaleString()} out {lastPerfStats.eval_count.toLocaleString()} tok
+                return perfStatsList.map(({ label, stats }) => (
+                  <span key={label} className="text-xs text-black/40 dark:text-white/40 font-mono pl-6">
+                    {label}: load {fmt(stats.load_duration)} · prompt {fmt(stats.prompt_eval_duration)} · eval {fmt(stats.eval_duration)} | in {stats.prompt_eval_count.toLocaleString()} out {stats.eval_count.toLocaleString()} tok
                   </span>
-                );
+                ));
               })()}
             </div>
           )}
